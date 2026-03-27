@@ -1,0 +1,77 @@
+{
+  "info": {
+    "name": "AI Energy Optimizer API",
+    "description": "Collection for Flask endpoints: predict, sensor_update, current_status.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Predict Usage (POST /predict)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"hour\": 14,\n  \"temperature\": 30,\n  \"occupancy\": 120,\n  \"is_weekend\": 0\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/predict",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "predict"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Update Sensor (POST /sensor_update)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"occupancy\": 85,\n  \"power_kW\": 455.2\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/sensor_update",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "sensor_update"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Get Current Status (GET /current_status)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/current_status",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "current_status"
+          ]
+        }
+      },
+      "response": []
+    }
+  ],
+  "variable": [
+    { "key": "baseUrl", "value": "http://127.0.0.1:5000" }
+  ]
+}
+
+

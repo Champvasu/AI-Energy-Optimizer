@@ -8,8 +8,26 @@ Created on Thu Jun 26 20:23:32 2025
 
 from flask import Flask, request, jsonify
 import math
+import os
+import joblib
+import numpy as np
 
 app = Flask(__name__)
+
+# ─── Load trained model if available ────────────────────────────────────────────
+MODEL_PATH = os.path.join(os.path.dirname(__file__), "models", "rf_model.pkl")
+trained_model = None
+
+if os.path.exists(MODEL_PATH):
+    try:
+        trained_model = joblib.load(MODEL_PATH)
+        print(f"✅ Loaded trained model from {MODEL_PATH}")
+    except Exception as e:
+        print(f"⚠️  Failed to load model: {e}")
+        print("   Falling back to rule-based predictor")
+else:
+    print(f"⚠️  Model not found at {MODEL_PATH}")
+    print("   Using rule-based predictor. Run 'python backend/train_model.py' to train a model.")
 
 # ─── Simple rule-based predictor (no ML dependency) ─────────────────────────────
 def rule_based_predict(hour, temperature, occupancy, is_weekend):
@@ -33,7 +51,17 @@ def predict():
 	temperature = data["temperature"]
 	occupancy = data["occupancy"]
 	is_weekend = data["is_weekend"]
-	pred = rule_based_predict(hour, temperature, occupancy, is_weekend)
+	
+	# Use trained model if available, otherwise fall back to rule-based
+	if trained_model is not None:
+		# Prepare features in the same format as training data
+		# Features: [hour, temperature, occupancy, is_weekend_True]
+		is_weekend_true = 1 if int(is_weekend) else 0
+		features = np.array([[hour, temperature, occupancy, is_weekend_true]])
+		pred = trained_model.predict(features)[0]
+	else:
+		pred = rule_based_predict(hour, temperature, occupancy, is_weekend)
+	
 	return jsonify({"predicted_usage_kW": round(float(pred), 2)})
 
 # ─── 2) IN‐MEMORY SENSOR STATE ───────────────────────────────────────────────────
